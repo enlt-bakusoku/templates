@@ -1,0 +1,31 @@
+---
+description: ブランチ、PR、ルールとスキルの優先順位。確認してから行う操作
+alwaysApply: true
+---
+
+# 常時制約
+
+## ブランチと PR
+
+- ブランチ名は `feature/短い説明`。PR タイトルは変更の要約。
+- Backlog を使うときのブランチ名は課題 ID だけにする。例: `TASK-123`。PR タイトルは `[TASK-123]` で始める。
+- コミットは `.cursor/rules/bakusoku/11-git.mdc` に従う。
+
+## Backlog
+
+`.cursor/mcp.json` に `backlog` があるか、ユーザーが Backlog または課題キーを指定したときだけ使う。
+
+使うときは、投稿の前に確認する。起票と連携は `.cursor/skills/bakusoku/backlog/SKILL.md`。
+
+## 優先順位
+
+- 手順はスキル、どの作業でも守る制約はルール。
+- コメント、コミット、PR は、pstack のスキルよりこのプロジェクトのルールを優先する。
+- `/poteto-mode` の文章は日本語にする。
+- `/opening-a-pr` と `/no-comments` の形式は使わない。
+
+## 確認してから行うこと
+
+- Backlog を使うときの投稿（課題の作成、コメント、ステータス変更）
+- ルールが矛盾しているときのファイル移動や構造変更
+- デモ設定の変更

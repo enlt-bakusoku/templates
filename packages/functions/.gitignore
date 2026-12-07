@@ -1,0 +1,5 @@
+# tsc ビルド出力（outDir。リポジトリには含めない）
+.output/
+
+# Standalone Firebase deployment artifact
+.firebase/

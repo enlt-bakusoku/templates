@@ -1,0 +1,40 @@
+{
+	"name": "爆速開発テンプレート",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"features": {
+		// Firebase CLI。検証済みは 15.37.0
+		"ghcr.io/devcontainers-extra/features/firebase-cli:2": {
+			"version": "15.37.0"
+		},
+		// GitHub CLI
+		"ghcr.io/devcontainers/features/github-cli:1": {},
+		// Java
+		"ghcr.io/devcontainers/features/java:1": {},
+		// Google Cloud CLI
+		"ghcr.io/dhoeric/features/google-cloud-cli:1": {
+			"version": "latest"
+		},
+		// Google Cloud CLI Persistence
+		"ghcr.io/joshuanianji/devcontainer-features/gcloud-cli-persistence:1": {}
+	},
+	"mounts": [
+		"source=${localEnv:HOME}/.config/bakusoku,target=/home/node/.config/bakusoku,type=bind"
+	],
+	"forwardPorts": [3000, 4000, 5001, 9099, 9199],
+	"appPort": [8080],
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"Vue.volar",
+				"TypeScriptTeam.native-preview"
+			],
+			"settings": {
+				"remote.autoForwardPorts": false,
+				"remote.autoForwardPortsSource": "output",
+				"remote.restoreForwardedPorts": true
+			}
+		}
+	}
+}

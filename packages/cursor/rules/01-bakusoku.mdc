@@ -1,0 +1,39 @@
+---
+description: 画面、API、Functions の責務と、Client SDK を優先する判断
+globs:
+  [
+    "app/**/*",
+    "server/**/*",
+    "shared/**/*",
+    "functions/**/*",
+    "nuxt.config.*",
+    "firebase.json",
+    ".firebaserc",
+    "*.rules",
+  ]
+alwaysApply: false
+---
+
+# 責務
+
+| 処理 | 置き場 |
+|------|--------|
+| 画面と通常の Firebase Auth 操作 | `app/` と `useBakusokuAuthStore` |
+| Rules で権限を検証できる Firestore の読み書き | Firebase Client SDK。リアルタイム購読には VueFire |
+| 画面から呼ぶ管理操作、秘密情報を使う処理 | `server/api/` と Firebase Admin |
+| スケジュール、イベント、非同期タスクやマイグレーション | `functions/` |
+
+- 既存のユーザー管理画面では `useBakusokuUserStore` が一覧を Client SDK で読み、管理者による作成・更新・削除を `/api/users` に送る。
+- 特権操作を行う API は、サーバー側でセッションと操作対象への権限を検証する。Admin SDK は Firestore Rules を経由しない。
+
+## パッケージ
+
+- `extends` に `@enlt-bakusoku/nuxt4/layer` を指定し、共通 UI、認証ストア、ミドルウェア、API、Nuxt UI・VueFire・Pinia の設定を使う。
+- `modules` に `@enlt-bakusoku/nuxt4` を指定する。モジュールはユーザースキーマとタスクカタログのエイリアス、Firebase 向けのビルド処理を設定する。
+- タスク、スケジュール、マイグレーション、メール配信は `@enlt-bakusoku/functions` を使う。定義の置き場は `52-functions.mdc` を参照する。
+
+## 崩さないこと
+
+- 型と Zod は `shared/`。
+- SSR の Firebase デプロイではテンプレートの `traceInclude` を維持する。SSG は静的 Hosting 向けなので、本番で Nitro の `server/api/` が必要な機能は SSR 構成で使う。
+- リスナーをストアに閉じるときは `51-pinia-store-subscribe.mdc`。

@@ -1,0 +1,4 @@
+registry=https://registry.npmjs.org/
+@enlt-bakusoku:registry=https://registry.npmjs.org/
+# Firebase の成果物で依存を解決できるよう hoisted にする
+node-linker=hoisted

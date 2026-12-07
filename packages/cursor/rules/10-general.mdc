@@ -1,0 +1,12 @@
+---
+description: ファイル名、コメント、秘密情報。既存の書き方に合わせる
+globs: ["app/**/*.{ts,vue}", "server/**/*.{ts,vue}", "shared/**/*.{ts,vue}", "functions/**/*.{ts,vue}"]
+alwaysApply: false
+---
+
+# 共通の書き方
+
+- ファイル名は kebab-case。識別子は英語。コメントは日本語で、理由がコードから読めないところだけ書く。
+- 秘密情報はサーバー側の環境変数または Functions の Secret に置く。`runtimeConfig.public` にはブラウザーに公開できる値だけを入れる。
+- Nuxt アプリでは `useBakusokuLogger`、Nitro API では `useBakusokuServerLogger`、Functions では `firebase-functions/v2` の `logger` を使う。ログのメッセージやメタデータに秘密情報を渡さない。
+- 新しい形を増やす前に、隣のファイルの書き方に合わせる。

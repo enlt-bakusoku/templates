@@ -1,0 +1,13 @@
+---
+description: Nuxt UI を使う。レイヤーのコンポーネントは Bksk 接頭辞
+globs: ["app/**/*.vue", "app/app.config.*", "nuxt.config.*"]
+alwaysApply: false
+---
+
+# Nuxt UI
+
+ボタン、フォーム、モーダル、トーストは Nuxt UI を使う。
+
+- レイヤーのコンポーネントを自動インポートするときは `Bksk` 接頭辞を使う。明示的に読み込む場合は `import BkskHomePage from '@enlt-bakusoku/nuxt4/components/HomePage.vue'` のように公開パスを使う。
+- アプリ全体の配色は `app/app.config.ts` の `ui` で設定する。トーストやモーダルを表示するため、ルートの `UApp` を維持する。
+- 載っていない props は [Nuxt UI](https://ui.nuxt.com/docs/components) で確認する。

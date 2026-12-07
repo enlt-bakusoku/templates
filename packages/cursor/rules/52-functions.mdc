@@ -1,0 +1,24 @@
+---
+description: Functions の定義、生成カタログ、Nuxt との連携
+globs: ["functions/**/*", "firebase.json"]
+alwaysApply: false
+---
+
+# Firebase Functions
+
+Nuxt アプリの `functions/` に雛形を置く。定義例と初回セットアップは `enlt-bakusoku/templates` の `docs/guide/functions.md` を参照する。
+
+| 定義 | `functions/src/v1/` からのパス | 登録方法 |
+|------|--------------------------------|----------|
+| タスク | `task/*.task.ts` | `TaskDefinition<T>` を default export |
+| マイグレーション | `migrate/*.migrate.ts` | `MigrationDefinition` を default export |
+| スケジュール | `schedule/*.schedule.ts` | `ScheduleDefinition` または `InlineScheduleDefinition` を default export |
+| Firestore トリガー | `document/` | `src/index.ts` から公開 |
+| メール配信 | `mail/` | 送信処理を `createMailDeliveryFunction` に渡し、`src/index.ts` から公開 |
+
+- タスクとマイグレーションは共通の Cloud Tasks ワーカー `tasks` で実行する。実行履歴は `bksk_task`、マイグレーションの適用状態は `bksk_migrations` に記録する。アプリのサーバーからタスクを予約する場合は `@enlt-bakusoku/functions/enqueue-task` の `enqueueTask` を使う。
+- タスクの副作用は再試行を前提に実装する。マイグレーションの適用順は連番付きファイル名で固定し、巻き戻しを提供する場合は `rollback` を定義する。
+- スケジュールは `tasks` でキュー投入するか、`execute(event)` で直接実行する。デプロイ名は `schedule-<id>`。
+- メールは Firestore の `mails/{mailId}` が起点。既定は stub で、実際の配信は `MAIL_DELIVERY_MODE=live` で有効にする。
+- `catalog.generated.ts` は定義から生成し、Functions と Nuxt の管理画面で共有する。定義ファイルを編集し、Nuxt の起動・ビルド前にカタログを生成する。
+- 初回はアプリのルートで `pnpm --dir functions build:firebase` を実行し、`firebase.json` の `source` が参照する `functions/.firebase/` を準備する。開発はアプリの `pnpm dev:all` を使う。リージョンは `asia-northeast1`、ランタイムは `nodejs24`。

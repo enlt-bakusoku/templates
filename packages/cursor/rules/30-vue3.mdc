@@ -1,0 +1,18 @@
+---
+description: Vue の書き方。script setup と型付き props。画面をまたぐ状態は Pinia
+globs: ["app/components/**/*", "app/composables/**/*", "app/layouts/**/*", "app/pages/**/*"]
+alwaysApply: false
+---
+
+# Vue
+
+`<script setup lang="ts">` だけ使う。
+
+```vue
+<script setup lang="ts">
+const props = defineProps<{ title: string, description?: string }>()
+const emit = defineEmits<{ saved: [id: string] }>()
+</script>
+```
+
+画面をまたぐ状態は Pinia。コンポーネント内で完結する状態は `ref` / `computed` のままにする。

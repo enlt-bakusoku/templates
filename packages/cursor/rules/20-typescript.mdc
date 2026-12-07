@@ -1,0 +1,11 @@
+---
+description: このテンプレートの型。strict、unknown、Zod と shared の置き場
+globs: ["**/*.ts", "**/*.vue", "tsconfig.json"]
+alwaysApply: false
+---
+
+# TypeScript
+
+- `strict` を維持する。不明な値は `unknown` にしてから絞る。
+- ドメインの型は `shared/types/`。入力の検証は `shared/schemas/` の Zod で、型は `z.infer<typeof schema>`。
+- フォームと API body で同じスキーマを使う。検証失敗の API は 400 を返す。

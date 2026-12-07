@@ -1,0 +1,32 @@
+{
+  "name": "functions",
+  "license": "MIT-0",
+  "scripts": {
+    "build": "bakusoku-generate-catalog && tsc",
+    "build:watch": "pnpm build:firebase && bakusoku-generate-catalog --watch --outDir .firebase/.output",
+    "build:firebase": "pnpm build && bakusoku-prepare-functions"
+  },
+  "engines": {
+    "node": "24",
+    "pnpm": "10.34.9"
+  },
+  "main": ".output/src/index.js",
+  "dependencies": {
+    "@enlt-bakusoku/functions": "2.1.0",
+    "@google-cloud/functions-framework": "5.0.5",
+    "express": "^4.22.1",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^7.0.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@firebase/util",
+      "protobufjs"
+    ]
+  }
+}

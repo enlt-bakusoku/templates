@@ -1,0 +1,24 @@
+---
+description: Firestore 購読の所有者と Pinia ストアのライフサイクル
+globs: ["app/stores/**/*", "app/pages/**/*", "app/layouts/**/*", "app/composables/**/*"]
+alwaysApply: false
+---
+
+# ストアの購読
+
+ページ内で完結する Firestore 購読は VueFire の `useDocument` / `useCollection` を使う。複数ページで共有する購読は、ストアで購読キーと解除関数を管理する。
+
+遷移先の `setup` が購読したあとに遷移元の `onBeforeUnmount` が走ることがある。共有購読の解除はストアに任せる。
+
+```typescript
+function subscribe(key: string) {
+  if (subscribedKey === key && unsubscribe) return
+  unsubscribe?.()
+  subscribedKey = key
+  unsubscribe = startListener(key, onData)
+}
+```
+
+共有購読は、対象キーの変更、ログアウト、または所有するストアの破棄に合わせて解除する。複数キーの同時購読が必要ならキーごとに管理する。
+
+認証とプロフィールの同期はレイヤーの `auth-init` と `useBakusokuAuthStore` を使う。

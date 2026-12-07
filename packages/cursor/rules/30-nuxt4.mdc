@@ -1,0 +1,14 @@
+---
+description: Nuxt 4 の置き場。app がソース、API は server/api、ミドルウェア名
+globs: ["app/**/*", "nuxt.config.*", "server/**/*", "shared/**/*"]
+alwaysApply: false
+---
+
+# Nuxt 4
+
+ソースは `app/`。ページのファイル名がルートになる。動的セグメントは `[id].vue`。
+
+- 画面用のサーバー処理は `server/api/`。判断は `01-bakusoku.mdc`。
+- 認証が必要なページはレイヤーの `authenticated` を使う。管理画面は `definePageMeta({ middleware: ['authenticated', 'admin'] })` を指定する。
+- レイヤーが持つ `default` と `dashboard` は、上書きが必要なときだけ `app/layouts/` に置く。
+- ユーザーの項目を追加するときは `bakusoku.userSchemas` にアプリの `shared/schemas/user` を指定し、`#bakusoku/user-schemas-base` の標準スキーマを拡張する。レイヤーのフォームと API は `#bakusoku/user-schemas` を参照する。

@@ -1,0 +1,17 @@
+---
+description: コミットメッセージ。Conventional Commits、日本語。Backlog 利用時だけ課題キーを含める
+alwaysApply: true
+---
+
+# コミットメッセージ
+
+Conventional Commits。ヘッダーは日本語、末尾に句点を付けない。絵文字は使わない。
+
+```text
+feat(auth): パスワードリセットを追加
+
+ユーザーがメールから再設定できるようにした
+```
+
+- Backlog を使うときだけ、description に課題キーを含める。例: `fix: TASK-123 ログアウト時のエラーを修正`
+- 破壊的変更は `feat!:` またはフッターの `BREAKING CHANGE:`
