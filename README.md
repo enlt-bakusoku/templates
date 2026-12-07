@@ -10,6 +10,7 @@
 
 | パス | 内容 |
 |------|------|
+| [packages/setup](packages/setup) | WSL・Windows 向けの開発環境セットアップ。[セットアップガイド](docs/guide/setup.md) |
 | [packages/ssr](packages/ssr) | SSR を適用済みのアプリ雛形。`bakusoku project init --render ssr` |
 | [packages/ssg](packages/ssg) | SSG を適用済みのアプリ雛形。`bakusoku project init --render ssg` |
 | [packages/functions](packages/functions) | バッチとマイグレーション用の `functions/` 雛形。[Functions ガイド](docs/guide/functions.md) |

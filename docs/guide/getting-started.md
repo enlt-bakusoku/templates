@@ -6,6 +6,8 @@
 
 Node.js 24、pnpm 10、git。pnpm は `corepack enable pnpm` で入れると、アプリの `packageManager` の版が使われる。デプロイに使う Firebase CLI は、展開したアプリに入っている `firebase-tools@15.37.0` である。コマンドは `pnpm firebase`。
 
+WSL または Windows に Node.js、Java、pnpm をまとめて用意する手順は [開発ツールのセットアップ](setup.md) を参照する。
+
 ## インストール
 
 ```bash
