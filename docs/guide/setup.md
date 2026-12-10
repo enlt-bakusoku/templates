@@ -10,11 +10,14 @@ Dev Containerを使わず、WSLまたはWindowsにmiseと開発ツールを用�
 
 ## WSL（Bash）
 
-WSL 内で、`templates` リポジトリのルートから実行する。
+WSL の Bash で実行する。`templates` リポジトリのクローンは不要。
 curlがない場合は先に `sudo apt-get update && sudo apt-get install -y curl ca-certificates` を実行する。
 
 ```bash
-bash packages/setup/install-wsl.sh
+curl -fsSL \
+  https://raw.githubusercontent.com/enlt-bakusoku/templates/v2.1.0/packages/setup/install-wsl.sh \
+  -o install-wsl.sh &&
+bash install-wsl.sh &&
 source ~/.bashrc
 ```
 
