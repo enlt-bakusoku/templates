@@ -2,10 +2,35 @@
 
 ## 初回の Firebase の設定
 
-公開先は [Firebase Console](https://console.firebase.google.com/) で作ってください。
-作った Firebase プロジェクトのプロジェクトIDは控えておいてください。
+### CLI で作成・初期化する場合
 
-1. プロジェクトを作る。
+アプリのルートで Firebase プロジェクトを作成します。
+
+```bash
+pnpm firebase login
+bksk firebase create <project-id>
+```
+
+組織内の特定の Google Cloud フォルダに作成する場合は、`--folder <folder-id>` に数値のフォルダ ID を指定します。毎回同じフォルダを使う場合は、`bksk config set firebase.folder <folder-id>` で保存できます。
+
+```bash
+pnpm firebase init auth
+bksk firebase init --project <project-id> --email-link
+```
+
+`firebase init auth` でメールとパスワード、Google を選択します。`bksk firebase init` は認証設定を適用し、Web アプリの設定を `.env.<project-id>` に書き込みます。`firebase.json` に設定がある Firestore も初期化します。複数の Web アプリがある場合は `--app-id` を指定します。
+
+Storage を使う場合は、Blaze を有効にしてからデフォルトバケットを初期化します。SSR や Functions のデプロイにも Blaze が必要です。
+
+```bash
+bksk firebase storage init --project <project-id>
+```
+
+バケット名は `.env.<project-id>` に保存されます。Storage を使わない場合は、デプロイ時に必要な対象を `--only` で指定してください。`firebase.json` に `storage` があると、一括デプロイの対象にも含まれます。
+
+### 手動で初期化する場合
+
+1. [Firebase Console](https://console.firebase.google.com/) でプロジェクトを作る。
     プロジェクト ID は、このあと `.firebaserc` と `.env.<project-id>` で利用する
 2. 料金プランを選ぶ。
     SSRで構成する場合、Functionsを利用する場合、Storageを利用する場合は Blaze。

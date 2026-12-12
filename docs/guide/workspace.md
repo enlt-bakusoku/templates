@@ -11,7 +11,9 @@
 | 要求まで | 要求と受け入れ条件を `ideas/<slug>/requirements.md` に書く |
 | 設計まで | 構造、主フロー、最初に実装する範囲を `ideas/<slug>/design.md` に書く |
 | プロジェクトにして | アプリ雛形を作り、要求と設計を渡す |
+| バッチ用 Functions を追加して | 対象アプリに Functions の雛形と Firebase 設定を追加し、初回ビルドを行う |
 | プロジェクトを開いて | 対象アプリのフォルダを Cursor で開く |
+| Dev Container で開いて | WSL から `bakusoku open` で対象アプリを開く |
 
 方向が決まったら `ideas/<slug>/idea.md` に「決定した案」と「採用しなかった案」をまとめる。要求は決定した案から作る。
 
@@ -22,6 +24,7 @@
 開始前に、Backlog などのタスクトラッカーが使えるかを確認する。課題にしたい要求があれば、「Backlog に Request1 と Request2 を追加して」のように頼む。登録先が確認できたら、依頼された課題を追加する。
 
 `bakusoku project init` で `projects/<名前>/` にアプリ雛形を作る。名前の指定がなければ企画の `slug` を使う。各アプリは独立した Git リポジトリで管理する。
+版とレンダー方式の指定がなければ、`-V v2.1.0 --render ssr` を使う。
 
 要求と設計をアプリの `docs/idea/` にコピーし、企画側の３ファイルを `done` にする。企画側の `design.md` に `project: projects/<名前>` が残り、アプリと企画の名前が異なる場合も引き渡し先を確認できる。
 
