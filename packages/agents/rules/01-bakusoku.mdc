@@ -30,10 +30,10 @@ alwaysApply: false
 
 - `extends` に `@enlt-bakusoku/nuxt4/layer` を指定し、共通 UI、認証ストア、ミドルウェア、API、Nuxt UI・VueFire・Pinia の設定を使う。
 - `modules` に `@enlt-bakusoku/nuxt4` を指定する。モジュールはユーザースキーマとタスクカタログのエイリアス、Firebase 向けのビルド処理を設定する。
-- タスク、スケジュール、マイグレーション、メール配信は `@enlt-bakusoku/functions` を使う。定義の置き場は `52-functions.mdc` を参照する。
+- タスク、スケジュール、マイグレーション、メール配信は `@enlt-bakusoku/functions` を使う。定義の置き場は `52-functions` ルール を参照する。
 
 ## 崩さないこと
 
 - 型と Zod は `shared/`。
 - SSR の Firebase デプロイではテンプレートの `traceInclude` を維持する。SSG は静的 Hosting 向けなので、本番で Nitro の `server/api/` が必要な機能は SSR 構成で使う。
-- リスナーをストアに閉じるときは `51-pinia-store-subscribe.mdc`。
+- リスナーをストアに閉じるときは `51-pinia-store-subscribe` ルール。

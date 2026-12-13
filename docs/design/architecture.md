@@ -15,7 +15,7 @@ CLI `bakusoku`（短縮は `bksk`）は `enlt-bakusoku/cli` にある。
 ワークスペースとプロジェクトを初期化する。
 
 - `project init`
-    `packages/ssr` または `packages/ssg` を展開し、`packages/cursor` と `packages/firebase/storage` をプロジェクトに適用する。
+    `packages/ssr` または `packages/ssg` を展開し、`packages/agents` の開発ルール・スキルと `packages/firebase/storage` をプロジェクトに適用する。
 - `workspace init`
     `packages/workspaces` を展開する。
 
@@ -43,7 +43,8 @@ Nuxt 4 と Firebase の雛形と、CLI が上書きする設定を置く。
 | `packages/ssg` | SSG（静的 Hosting）を適用済みのアプリ雛形 |
 | `packages/functions` | バッチとマイグレーション用の `functions/` 雛形 |
 | `packages/workspaces` | Cursor で開くワークスペース |
-| `packages/cursor` | ルールとスキル。プロジェクトの `.cursor/rules/bakusoku/` と `.cursor/skills/bakusoku/` へ上書きする |
+| `packages/agents/rules` | 開発ルールの `.mdc` 原本。CLI が選択したツール向けに配置する |
+| `packages/agents/skills` | スキルの原本。CLI が選択したツールのスキルディレクトリへコピーする |
 | `packages/firebase/storage` | `storage.rules`。プロジェクトの `storage.rules` へ上書きする |
 | `docs/` | このドキュメント |
 
@@ -62,7 +63,7 @@ Nuxt 4 と Firebase の雛形と、CLI が上書きする設定を置く。
 
 共通の UI と認証は `@enlt-bakusoku/nuxt4` にある。ジョブやマイグレーションが要るときは `packages/functions` の中身をアプリの `functions/` に置く。
 
-画面とデータの細則は、`packages/cursor` から上書きされたルールが持つ。
+画面とデータの細則は、`packages/agents/rules` から配置したルールが持つ。
 
 ### ユーザー管理
 

@@ -15,7 +15,7 @@
 | [packages/ssg](packages/ssg) | SSG を適用済みのアプリ雛形。`bakusoku project init --render ssg` |
 | [packages/functions](packages/functions) | バッチとマイグレーション用の `functions/` 雛形。[Functions ガイド](docs/guide/functions.md) |
 | [packages/workspaces](packages/workspaces) | Cursor で開くワークスペース。`bakusoku workspace init` |
-| [packages/cursor](packages/cursor) | Cursor のルールとスキル。`bakusoku project init` が適用する |
+| [packages/agents](packages/agents) | 開発ルールの `.mdc` 原本とスキル。`bakusoku agents use` が各ツール向けに配置する |
 | [packages/firebase/storage](packages/firebase/storage) | `storage.rules`。`bakusoku project init` が適用する |
 
 `@enlt-bakusoku/nuxt4` と `@enlt-bakusoku/functions` は npmjs の公開パッケージである。
