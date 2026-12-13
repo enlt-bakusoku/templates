@@ -9,13 +9,13 @@ alwaysApply: true
 
 - ブランチ名は `feature/短い説明`。PR タイトルは変更の要約。
 - Backlog を使うときのブランチ名は課題 ID だけにする。例: `TASK-123`。PR タイトルは `[TASK-123]` で始める。
-- コミットは `.cursor/rules/bakusoku/11-git.mdc` に従う。
+- コミットは `11-git` ルール に従う。
 
 ## Backlog
 
 `.cursor/mcp.json` に `backlog` があるか、ユーザーが Backlog または課題キーを指定したときだけ使う。
 
-使うときは、投稿の前に確認する。起票と連携は `.cursor/skills/bakusoku/backlog/SKILL.md`。
+使うときは、投稿の前に確認する。起票と連携は `bakusoku-backlog` スキルに従う。
 
 ## 優先順位
 

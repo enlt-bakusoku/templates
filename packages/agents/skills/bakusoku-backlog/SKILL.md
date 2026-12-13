@@ -1,5 +1,5 @@
 ---
-name: backlog
+name: bakusoku-backlog
 description: >-
   Nulab Backlog の課題を MCP で調べ、起票し、コメントし、ステータスを更新する。
   ユーザーが Backlog、課題の調査、起票、コメント、ステータス変更と言ったときに使う。
@@ -22,7 +22,7 @@ description: >-
 3. 課題キーをブランチ、PR、コミットに載せる。
    - ブランチ: `TASK-123`
    - PR タイトル: `[TASK-123] ...`
-   - コミット: `fix: TASK-123 ...`（`.cursor/rules/bakusoku/11-git.mdc`）
+   - コミット: `fix: TASK-123 ...`（`11-git` ルール）
 
 ## 課題に書くこと
 
