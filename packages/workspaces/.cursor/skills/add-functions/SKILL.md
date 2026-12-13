@@ -8,10 +8,10 @@ description: >-
 
 1. `projects/<名前>/` から対象アプリを特定する。企画から依頼された場合は、ワークスペースルールに従って引き渡し先を確認する。
 2. アプリの `package.json` と `firebase.json` を確認する。既に `functions/` や `functions` コードベースがあれば、既存の構成を確認して使う。
-3. 追加が必要な場合は対象アプリのルートで実行する。以下は v2.1.0 のアプリ向け。別の版の指定があれば、アプリとの互換性を確認して `--ref` に指定する。
+3. 追加が必要な場合は対象アプリのルートで実行する。以下は v2.1.1 のアプリ向け。別の版の指定があれば、アプリとの互換性を確認して `--ref` に指定する。
 
    ```bash
-   bakusoku project add functions --ref v2.1.0
+   bakusoku project add functions --ref v2.1.1
    pnpm --dir functions install
    pnpm --dir functions build:firebase
    ```

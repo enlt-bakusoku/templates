@@ -42,7 +42,7 @@ bakusoku project init ./my-app
 版とレンダー方式は対話で選ぶ。決めているときは次のとおり。
 
 ```bash
-bakusoku project init ./my-app -V v2.1.0 --render ssr
+bakusoku project init ./my-app -V v2.1.1 --render ssr
 bakusoku project init ./my-app --render ssg
 ```
 
