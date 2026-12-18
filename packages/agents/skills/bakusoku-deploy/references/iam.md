@@ -1,0 +1,62 @@
+# デプロイの IAM とログイン確認
+
+## 主体を区別する
+
+権限エラーは、どの主体に何が足りないかを特定してから扱う。Firebase CLI と gcloud のログイン中のアカウントは異なる場合がある。
+
+| 主体 | 役割 |
+|---|---|
+| デプロイ実行者 | `pnpm firebase deploy` を実行する人。Functions・Hosting・ルールの作成と更新、実行アカウントに対する `iam.serviceAccounts.actAs` が必要 |
+| ビルドアカウント | Cloud Build で関数のソースを取得し、イメージを作る。新規プロジェクトでは Compute Engine の既定のサービスアカウント（`<プロジェクト番号>-compute@developer.gserviceaccount.com`） |
+| SSR 実行アカウント | Cloud Run 上で Nuxt の SSR を動かす。テンプレートは指定していないので、既定は Compute Engine の既定のサービスアカウント |
+| Google 管理のサービスエージェント | Cloud Functions、Cloud Build などが内部で使う。ビルドや実行の主体とは別に、管理者が確認する |
+
+ビルドアカウントと SSR 実行アカウントが同じ場合は、片方の付与がもう片方にも効くことを伝える。
+
+## 初回公開の前に確認する
+
+IAM の確認と付与は `bksk firebase iam` に任せ、`gcloud` で個別に付与しない。アプリのルートで実行する。gcloud のアカウントは `gcloud auth list --filter=status:ACTIVE --format='value(account)'` で確認する。
+
+```bash
+bksk firebase iam check --project "$PROJECT_ID"
+bksk firebase iam init --project "$PROJECT_ID"
+```
+
+1. `iam check` は読み取り専用。主体ごとに権限の状態が出る。`granted` は付与済み、`missing` は不足、`unknown` は条件付きの付与などで判定できない、`blocked` はポリシーを参照できない、または既存のカスタムロールの内容が異なる。
+2. 主体の出どころを確認する。未デプロイの SSR 実行アカウントは推定値。アプリが `nitro.firebase.httpsOptions.serviceAccount` などで別のアカウントを指定している場合は `--ssr-account` で渡す。ビルドログなどでビルドアカウントが分かっている場合は `--build-account` で渡す。
+3. `iam init` は `missing` の権限だけをまとめた付与計画と承認値を出す。IAM は変更しない。対象プロジェクト、付与先のアカウント、ロール、付与先のリソースをユーザーに示し、承認を得る。
+4. 承認されたら、同じオプションに `--approve <承認値>` を付けて実行する。承認値は計画に紐づき、IAM が変わると一致しなくなる。一致しないときは計画を表示し直して、もう一度承認を得る。
+5. `unknown` と `blocked` は CLI が付与しない。条件付きの付与、継承、拒否ポリシーの確認や既存ロールの扱いは、プロジェクトや組織の管理者に確認する。IAM の権限がないユーザーには、計画の内容を管理者への依頼として渡す。
+
+初回公開の後は `iam check` を再実行し、実際の関数に設定されたアカウントで照合する。付与直後は反映に数分かかることがある。
+
+## CLI が確認する権限
+
+| 主体 | 用途 | 不足時に付与するロール |
+|---|---|---|
+| ビルドアカウント | ログの書き込み、ソースの取得、イメージの読み書き | `roles/logging.logWriter`、`roles/storage.objectViewer`、`roles/artifactregistry.writer` |
+| SSR 実行アカウント | セッション Cookie の発行（`POST /api/__session`） | カスタムロール `firebaseSessionCreator`（`firebaseauth.users.createSession` のみ） |
+| SSR 実行アカウント | 管理 API での失効確認付きのトークン検証 | `roles/firebaseauth.viewer` |
+| SSR 実行アカウント | 管理 API とユーザー管理での Firestore の読み書き | `roles/datastore.user` |
+| SSR 実行アカウント | VueFire の SSR でのカスタムトークン署名 | 署名先のサービスアカウントに `roles/iam.serviceAccountTokenCreator` |
+
+`roles/datastore.user` はプロジェクトのすべての DB を読み書きできる。読み取りだけで足りるアプリや、DB を限定したい場合は、承認の前にユーザーに伝える。アプリが独自に Admin SDK で Auth のユーザー作成・更新・削除を行う場合は、その API の認可を確認してから追加の権限を検討する。
+
+Cloud Tasks を使うタスク・マイグレーション用 Functions の権限（キューへの投入、タスクの削除、OIDC での配送）は CLI の確認対象に含まない。使う場合は、投入元と配送に使うアカウントを特定し、対象のキューと Cloud Run サービスに限って付与する。
+
+## 症状別の確認
+
+- **Cloud Build がソース取得（`gcs-fetcher`、終了コード 3）で止まり、ビルドログが空**。ビルドアカウントにロールがない典型的な状態。2024年以降の新規プロジェクトでは、Cloud Build はレガシーの Cloud Build サービスアカウントではなく Compute Engine の既定のサービスアカウントで動く。組織ポリシーで Editor の自動付与が止まっていると、ソースの読み取り、イメージの書き込み、ログの書き込みがすべて拒否され、ログ書き込みもできないためビルドログが残らない。`iam check` でビルドアカウントの `missing` を確認し、承認後に `iam init` で付与して、失敗した対象を再デプロイする。ビルドアカウントは `gcloud builds describe "$BUILD_ID" --project "$PROJECT_ID" --region "$REGION" --format='value(serviceAccount)'` でも確認できる。
+- **`missing permission on the build service account`**。上と同じくビルドアカウントを確認する。
+- **関数は稼働中で、Invoker の設定だけ失敗（`Failed to set the IAM Policy` で `services/server`）**。Cloud Run と Hosting の公開状態を別々に確認する。デプロイ実行者に Cloud Run の IAM を変更する権限がない場合と、組織の共有制限で `allUsers` が拒否された場合がある。後者は組織の公開方針を確認する。一般公開が組織で許可され、対象サービスの IAM 呼び出しチェックの無効化が明示的に承認された場合に限り、`gcloud run services update "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --no-invoker-iam-check` を検討する。アプリ側で認証と認可を維持する。
+- **作成が途中で止まった関数**。原因を直した後、削除の影響をユーザーに確認してから `pnpm firebase functions:delete <関数名> --project "$PROJECT_ID"` で削除し、同じデプロイをやり直す。
+- **`auth/login-blocked`、`POST /api/__session` が 401**。ブラウザと Cloud Run の同時刻のログで `POST /api/__session` を確認する。`Error minting the cookie` の権限不足と一致したら、SSR 実行アカウントの `firebaseauth.users.createSession` を `iam check` で確認する。エラーコードだけで IAM を変更しない。再ログインで 201 とログイン後の画面を確認する。
+- **`[nuxt-vuefire] Error creating custom token`、`iam.serviceAccounts.signBlob` が拒否される**。Cookie 発行後に VueFire の SSR プラグインが `createCustomToken` を呼ぶ。署名先は通常、SSR 実行アカウント自身。署名できる主体はカスタムトークンを発行できるため、付与は対象のサービスアカウント単位にする。
+- **発行成功後に `Missing or insufficient permissions`**。ブラウザの Firestore 操作なら、本人の UID、確認済みメール、初回プロフィールの作成項目、既存の文書と公開中のルールを照合する。Admin SDK の拒否なら SSR 実行アカウントの IAM を確認する。再読み込みで解消した場合も初回作成の原因は未確定と記録し、ルールを緩めない。
+- **API が 500**。未認証時の 401 だけでは DB 接続を検証できない。サーバーログの拒否された操作と対象を確認する。トークン、Cookie、ユーザーの個人情報を出力しない。
+
+## フォルダでの付与
+
+フォルダの IAM は配下のプロジェクトに継承されるが、プロジェクトごとに異なるサービスアカウントをフォルダで共通化することはできない。同じ主体が配下すべてで必要な場合に限り、組織の管理者が判断する。`iam check` は Policy Troubleshooter が使える環境では継承による付与も確認し、使えない場合はその旨を注意として表示する。
+
+[Cloud Run functions のビルドアカウント](https://docs.cloud.google.com/functions/docs/building) · [Firebase Auth の IAM 権限](https://docs.cloud.google.com/iam/docs/roles-permissions/firebaseauth) · [セッション Cookie](https://firebase.google.com/docs/auth/admin/manage-cookies) · [カスタムトークンと署名](https://firebase.google.com/docs/auth/admin/create-custom-tokens) · [Policy Troubleshooter](https://docs.cloud.google.com/policy-intelligence/docs/troubleshoot-access)
