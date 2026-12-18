@@ -44,7 +44,42 @@ bksk firebase iam plan
 
 `roles/datastore.user` はプロジェクトのすべての DB を読み書きできる。プロジェクト全体の付与なので、`--allow-project-wide` を付けたときだけ計画に含まれる。読み取りだけで足りるアプリや、DB を限定したい場合は、承認の前にユーザーに伝える。アプリが独自に Admin SDK で Auth のユーザー作成・更新・削除を行う場合は、その API の認可を確認してから追加の権限を検討する。
 
-Cloud Tasks を使うタスク・マイグレーション用 Functions の権限（キューへの投入、タスクの削除、OIDC での配送）は CLI の確認対象に含まない。使う場合は、投入元と配送に使うアカウントを特定し、対象のキューと Cloud Run サービスに限って付与する。
+## Cloud Tasks のタスクとマイグレーション
+
+タスク・マイグレーションは `tasks` 関数（Cloud Tasks のワーカー）と、そのキューを使う。`tasks` を deploy した後に、`bksk firebase iam check` と `plan` が次の権限を確認する。キューと Cloud Run サービスは deploy で作られるため、deploy 前は確認できず `blocked` になる。
+
+| 主体 | 操作 | 付与するロール | 付与先 |
+|---|---|---|---|
+| SSR 実行アカウント | タスクの投入、取り消したタスクの削除 | `roles/cloudtasks.enqueuer`、`roles/cloudtasks.taskDeleter` | キュー `tasks` |
+| タスクワーカーの実行アカウント | マイグレーションの次の版の投入、取り消し | 同上 | キュー `tasks` |
+| SSR 実行アカウントとタスクワーカーの実行アカウント | OIDC を指定したタスクの作成 | `roles/iam.serviceAccountUser` | 配送アカウント |
+| 配送アカウント（OIDC） | ワーカーへの認証付き配送 | `roles/run.invoker` | Cloud Run サービス `tasks` |
+
+配送アカウントは `--task-invoker <メール>` で指定する。指定がなければ、ワーカーの実行アカウントと推定する。Firebase が配送に使うアカウントはまだ確認していないため、推定の間は配送アカウントへの付与と、それに依存する `actAs` を計画に含めず `blocked` にする。ワーカーの設定を確認して、配送に使うアカウントを指定する。
+
+付与先はキュー `tasks` と Cloud Run サービス `tasks` に限る。プロジェクト全体の付与にはならないため、`--allow-project-wide` は不要。
+
+```bash
+bksk firebase iam check --task-invoker "$INVOKER"
+bksk firebase iam plan --task-invoker "$INVOKER"
+bksk firebase iam approve <承認値> --task-invoker "$INVOKER"
+```
+
+通常は `approve` で付与する。次は、管理者が個別に確認するときの同等のコマンド例。`$CALLER` は投入や取り消しをする実行アカウント、`$INVOKER` は配送アカウント。
+
+```bash
+gcloud tasks queues add-iam-policy-binding tasks --location asia-northeast1 --project "$PROJECT_ID" --member="serviceAccount:$CALLER" --role=roles/cloudtasks.enqueuer
+gcloud tasks queues add-iam-policy-binding tasks --location asia-northeast1 --project "$PROJECT_ID" --member="serviceAccount:$CALLER" --role=roles/cloudtasks.taskDeleter
+gcloud iam service-accounts add-iam-policy-binding "$INVOKER" --project "$PROJECT_ID" --member="serviceAccount:$CALLER" --role=roles/iam.serviceAccountUser
+gcloud run services add-iam-policy-binding tasks --region asia-northeast1 --project "$PROJECT_ID" --member="serviceAccount:$INVOKER" --role=roles/run.invoker
+```
+
+タスクを使うアプリでは、deploy 後に次を確認する。
+
+- キューへの投入: 管理画面の操作や投入の応答で、実行 ID と状態が `受付済み` になる。
+- 配送の HTTP 2xx: `tasks` 関数のログで、配送が 2xx で返っている。
+- 実行台帳の `succeeded`: `bksk_task` の文書の状態が `完了` になる。
+- 取り消し時のキューからの削除: 取り消したタスクがキューから消え、ワーカーの実行が始まらない。
 
 ## 症状別の確認
 

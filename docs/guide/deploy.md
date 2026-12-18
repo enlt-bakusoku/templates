@@ -77,6 +77,8 @@ bksk firebase iam plan
 
 `iam plan` は不足する権限の付与計画と承認値を表示し、IAM は変更しません。内容を確認してから、同じオプションで `bksk firebase iam approve <承認値>` を実行すると付与します。初回デプロイの後に `iam check` をもう一度実行し、実際の関数のアカウントで確認してください。確認する権限は [CLI の README](https://github.com/enlt-bakusoku/cli#デプロイ用-iam-の確認と付与) を参照してください。
 
+タスク・マイグレーションを使う場合は、`tasks` 関数を deploy してから `iam plan` を実行します。キューと配送の権限（投入、取り消し、配送アカウントの `actAs`、`run.invoker`）を確認します。配送に使うアカウントは `--task-invoker` で指定します。確認項目は `bakusoku-deploy` スキルの `references/iam.md` の「Cloud Tasks のタスクとマイグレーション」を参照してください。
+
 AI エージェントでデプロイする場合は、スキル `bakusoku-deploy` がこの手順に沿って進めます。既存のアプリには `bakusoku agents use <エージェント>` で配置できます。
 
 ## 環境ファイル
