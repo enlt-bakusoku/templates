@@ -15,11 +15,11 @@
 
 ## 初回公開の前に確認する
 
-IAM の確認と付与は `bksk firebase iam` に任せ、`gcloud` で個別に付与しない。アプリのルートで実行する。gcloud のアカウントは `gcloud auth list --filter=status:ACTIVE --format='value(account)'` で確認する。
+IAM の確認と付与は `bksk firebase iam` に任せ、`gcloud` で個別に付与しない。アプリのルートで実行する。対象プロジェクトは `.firebaserc` の既定（`firebase use` で設定したもの）を使う。別のプロジェクトは `--project` で指定する。gcloud のアカウントは `gcloud auth list --filter=status:ACTIVE --format='value(account)'` で確認する。
 
 ```bash
-bksk firebase iam check --project "$PROJECT_ID"
-bksk firebase iam init --project "$PROJECT_ID"
+bksk firebase iam check
+bksk firebase iam init
 ```
 
 1. `iam check` は読み取り専用。主体ごとに権限の状態が出る。`granted` は付与済み、`missing` は不足、`unknown` は条件付きの付与、プロジェクトに付いた拒否ポリシーの該当、または初回デプロイでプロジェクト全体にしか付与できない権限で判定できない、`blocked` はポリシーを参照できない、既存のカスタムロールの内容が異なる、または推定したアカウントで不足している。
@@ -28,7 +28,7 @@ bksk firebase iam init --project "$PROJECT_ID"
 4. 承認されたら、同じオプションに `--approve <承認値>` を付けて実行する。承認値は計画とアカウントに紐づき、IAM が変わると一致しなくなる。一致しないときは計画を表示し直して、もう一度承認を得る。途中で失敗した場合、CLI は適用済みの操作を取り消さない。適用済みの一覧を確認し、残りを手動で判断する。
 5. `unknown` と `blocked` は CLI が付与しない。条件付きの付与、継承、拒否ポリシーの確認や既存ロールの扱いは、プロジェクトや組織の管理者に確認する。IAM の権限がないユーザーには、計画の内容を管理者への依頼として渡す。
 
-初回公開の後は `iam check` を再実行し、実際の関数に設定されたアカウントで照合する。付与直後は反映に数分かかることがある。
+初回公開の後は `bksk firebase iam check` を再実行し、実際の関数に設定されたアカウントで照合する。付与直後は反映に数分かかることがある。
 
 ## CLI が確認する権限
 

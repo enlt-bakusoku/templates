@@ -69,8 +69,8 @@ pnpm firebase use <環境名>
 SSR や Functions を初めてデプロイする前に、ビルドと SSR の実行に使うサービスアカウントの権限を確認します。Google Cloud CLI（`gcloud`）でログインしてから、アプリのルートで実行します。
 
 ```bash
-bksk firebase iam check --project <project-id>
-bksk firebase iam init --project <project-id>
+bksk firebase iam check
+bksk firebase iam init
 ```
 
 新規プロジェクトの Cloud Build は、Compute Engine の既定のサービスアカウントで動きます。組織ポリシーで Editor の自動付与が止まっていると、このアカウントにはロールがありません。この場合、ビルドはソース取得（`gcs-fetcher`）で失敗し、ビルドログも残りません。
