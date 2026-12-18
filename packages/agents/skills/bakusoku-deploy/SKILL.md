@@ -49,4 +49,6 @@ pnpm verify:deploy .output/server
 
 ## 公開後の確認
 
+タスク・マイグレーションを使う場合は、`tasks` の deploy 後に `bksk firebase iam plan --task-invoker <配送アカウント>` で Cloud Tasks の権限を確認し、[references/iam.md](references/iam.md) の Cloud Tasks の確認項目を行う。
+
 初回公開の後は `bksk firebase iam check` を再実行し、実際の関数に設定されたビルド・実行アカウントで照合する。Hosting 公開後は CLI が返した URL で画面と、該当する場合は読み取り専用 API の応答を確認する。認証を使う場合はセッション発行とログイン後の画面を分けて確認し、未検証の範囲を明示する。プロジェクト ID、反映対象、付与した権限、URL、検証結果、未完了の作業を報告する。
