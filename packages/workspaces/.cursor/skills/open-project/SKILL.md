@@ -14,7 +14,7 @@ description: >-
 cursor -n "projects/<名前>"
 ```
 
-Dev Container で開く依頼では、WSL 上で対象アプリに Dev Container の設定があることを確認し、Bakusoku CLI 2.1.1 のコマンドを使う。
+Dev Container で開く依頼では、WSL 上で対象アプリに Dev Container の設定があることを確認し、Bakusoku CLI 2.1.2 のコマンドを使う。
 
 ```bash
 bakusoku open "projects/<名前>"

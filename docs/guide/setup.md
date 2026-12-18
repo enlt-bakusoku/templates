@@ -15,7 +15,7 @@ curlがない場合は先に `sudo apt-get update && sudo apt-get install -y cur
 
 ```bash
 curl -fsSL \
-  https://raw.githubusercontent.com/enlt-bakusoku/templates/v2.1.1/packages/setup/install-wsl.sh \
+  https://raw.githubusercontent.com/enlt-bakusoku/templates/v2.1.2/packages/setup/install-wsl.sh \
   -o install-wsl.sh &&
 bash install-wsl.sh &&
 source ~/.bashrc

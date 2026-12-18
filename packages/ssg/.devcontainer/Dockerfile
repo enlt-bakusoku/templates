@@ -2,8 +2,8 @@ FROM mcr.microsoft.com/devcontainers/typescript-node:24-bookworm
 
 # bakusoku CLI。ポータルの install-bakusoku.sh を node の ~/.local/bin へ入れる
 ARG INSTALL_URL=https://alpha-portal-d12c3.web.app/install-bakusoku.sh
-# 未指定のビルドは v2.1.0。上書きは --build-arg BAKUSOKU_VERSION=vX.Y.Z
-ARG BAKUSOKU_VERSION=v2.1.0
+# 未指定のビルドは v2.1.2。上書きは --build-arg BAKUSOKU_VERSION=vX.Y.Z
+ARG BAKUSOKU_VERSION=v2.1.2
 # pnpm は package.json の packageManager の版を corepack が取得する
 RUN corepack enable pnpm
 USER node

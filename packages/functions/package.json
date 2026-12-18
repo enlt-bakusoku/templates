@@ -12,7 +12,7 @@
   },
   "main": ".output/src/index.js",
   "dependencies": {
-    "@enlt-bakusoku/functions": "2.1.0",
+    "@enlt-bakusoku/functions": "2.1.2",
     "@google-cloud/functions-framework": "5.0.5",
     "express": "^4.22.1",
     "firebase-admin": "^13.0.0",

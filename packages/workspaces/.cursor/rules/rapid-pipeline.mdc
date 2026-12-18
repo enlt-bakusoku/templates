@@ -29,6 +29,6 @@ alwaysApply: true
 アプリは `projects/<名前>/` に作り、そのディレクトリで Git 管理する。
 ワークスペース側は `projects/.gitkeep` を追跡する。プロジェクト化はユーザーの依頼を受けて `start-project` で行う。
 
-`start-project` で新規アプリを作るときは、版の指定がなければ Bakusoku の `v2.1.1` 雛形を使う。バッチ用 Functions の追加は依頼に応じて `add-functions` で行う。アプリを開く依頼は `open-project` で扱う。
+`start-project` で新規アプリを作るときは、版の指定がなければ Bakusoku の `v2.1.2` 雛形を使う。バッチ用 Functions の追加は依頼に応じて `add-functions` で行う。アプリを開く依頼は `open-project` で扱う。
 
 引き渡し後の要求と設計は、アプリの `docs/idea/` で更新する。引き渡し先は企画側の `design.md` にある `project` を使う。依頼にプロジェクト名があれば照合し、従来の企画で `project` がなければアプリ側の文書の `slug` から一意に特定する。複数候補や不一致があれば対象を確認する。
