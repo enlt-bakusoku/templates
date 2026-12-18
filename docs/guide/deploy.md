@@ -64,6 +64,21 @@ pnpm firebase use <環境名>
 
 `pnpm firebase login` は、デプロイする人の権限で行う。
 
+## IAM の確認
+
+SSR や Functions を初めてデプロイする前に、ビルドと SSR の実行に使うサービスアカウントの権限を確認します。Google Cloud CLI（`gcloud`）でログインしてから、アプリのルートで実行します。
+
+```bash
+bksk firebase iam check
+bksk firebase iam plan
+```
+
+新規プロジェクトの Cloud Build は、Compute Engine の既定のサービスアカウントで動きます。組織ポリシーで Editor の自動付与が止まっていると、このアカウントにはロールがありません。この場合、ビルドはソース取得（`gcs-fetcher`）で失敗し、ビルドログも残りません。
+
+`iam plan` は不足する権限の付与計画と承認値を表示し、IAM は変更しません。内容を確認してから、同じオプションで `bksk firebase iam approve <承認値>` を実行すると付与します。初回デプロイの後に `iam check` をもう一度実行し、実際の関数のアカウントで確認してください。確認する権限は [CLI の README](https://github.com/enlt-bakusoku/cli#デプロイ用-iam-の確認と付与) を参照してください。
+
+AI エージェントでデプロイする場合は、スキル `bakusoku-deploy` がこの手順に沿って進めます。既存のアプリには `bakusoku agents use <エージェント>` で配置できます。
+
 ## 環境ファイル
 
 SSR の predeploy は、Firebase CLI が指定したデプロイ先プロジェクトに対応する `.env.<project-id>` を読んでビルドする。
