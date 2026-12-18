@@ -19,13 +19,13 @@ IAM の確認と付与は `bksk firebase iam` に任せ、`gcloud` で個別に�
 
 ```bash
 bksk firebase iam check
-bksk firebase iam init
+bksk firebase iam plan
 ```
 
 1. `iam check` は読み取り専用。主体ごとに権限の状態が出る。`granted` は付与済み、`missing` は不足、`unknown` は条件付きの付与、プロジェクトに付いた拒否ポリシーの該当、または初回デプロイでプロジェクト全体にしか付与できない権限で判定できない、`blocked` はポリシーを参照できない、既存のカスタムロールの内容が異なる、または推定したアカウントで不足している。
 2. 主体の出どころを確認する。未デプロイの SSR 実行アカウントは推定値。CLI は推定値のアカウントに付与しない。アプリが `nitro.firebase.httpsOptions.serviceAccount` などで別のアカウントを指定している場合は `--ssr-account` で渡す。ビルドログなどでビルドアカウントが分かっている場合は `--build-account` で渡す。
-3. `iam init` は `missing` の権限だけをまとめた付与計画と承認値を出す。IAM は変更しない。対象プロジェクト、付与先のアカウント、ロール、付与先のリソースをユーザーに示し、承認を得る。初回デプロイでは Storage と Artifact Registry の付与がプロジェクト全体になり、そのままでは計画に含まれない。含めるには `--allow-project-wide` を付ける。その場合は、プロジェクト全体に効くことをユーザーに明示して承認を得る。
-4. 承認されたら、同じオプションに `--approve <承認値>` を付けて実行する。承認値は計画とアカウントに紐づき、IAM が変わると一致しなくなる。一致しないときは計画を表示し直して、もう一度承認を得る。途中で失敗した場合、CLI は適用済みの操作を取り消さない。適用済みの一覧を確認し、残りを手動で判断する。
+3. `iam plan` は `missing` の権限だけをまとめた付与計画と承認値を出す。IAM は変更しない。対象プロジェクト、付与先のアカウント、ロール、付与先のリソースをユーザーに示し、承認を得る。初回デプロイでは Storage と Artifact Registry の付与がプロジェクト全体になり、そのままでは計画に含まれない。含めるには `--allow-project-wide` を付ける。その場合は、プロジェクト全体に効くことをユーザーに明示して承認を得る。
+4. 承認されたら、同じオプションで `bksk firebase iam approve <承認値>` を実行する。承認値は計画とアカウントに紐づき、IAM が変わると一致しなくなる。一致しないときは計画を表示し直して、もう一度承認を得る。途中で失敗した場合、CLI は適用済みの操作を取り消さない。適用済みの一覧を確認し、残りを手動で判断する。
 5. `unknown` と `blocked` は CLI が付与しない。条件付きの付与、継承、拒否ポリシーの確認や既存ロールの扱いは、プロジェクトや組織の管理者に確認する。IAM の権限がないユーザーには、計画の内容を管理者への依頼として渡す。
 
 初回公開の後は `bksk firebase iam check` を再実行し、実際の関数に設定されたアカウントで照合する。付与直後は反映に数分かかることがある。
@@ -48,7 +48,7 @@ Cloud Tasks を使うタスク・マイグレーション用 Functions の権限
 
 ## 症状別の確認
 
-- **Cloud Build がソース取得（`gcs-fetcher`、終了コード 3）で止まり、ビルドログが空**。ビルドアカウントにロールがない典型的な状態。2024年以降の新規プロジェクトでは、Cloud Build はレガシーの Cloud Build サービスアカウントではなく Compute Engine の既定のサービスアカウントで動く。組織ポリシーで Editor の自動付与が止まっていると、ソースの読み取り、イメージの書き込み、ログの書き込みがすべて拒否され、ログ書き込みもできないためビルドログが残らない。`iam check` でビルドアカウントの `missing` を確認し、承認後に `iam init` で付与して、失敗した対象を再デプロイする。ビルドアカウントは `gcloud builds describe "$BUILD_ID" --project "$PROJECT_ID" --region "$REGION" --format='value(serviceAccount)'` でも確認できる。
+- **Cloud Build がソース取得（`gcs-fetcher`、終了コード 3）で止まり、ビルドログが空**。ビルドアカウントにロールがない典型的な状態。2024年以降の新規プロジェクトでは、Cloud Build はレガシーの Cloud Build サービスアカウントではなく Compute Engine の既定のサービスアカウントで動く。組織ポリシーで Editor の自動付与が止まっていると、ソースの読み取り、イメージの書き込み、ログの書き込みがすべて拒否され、ログ書き込みもできないためビルドログが残らない。`iam check` でビルドアカウントの `missing` を確認し、承認後に `iam approve` で付与して、失敗した対象を再デプロイする。ビルドアカウントは `gcloud builds describe "$BUILD_ID" --project "$PROJECT_ID" --region "$REGION" --format='value(serviceAccount)'` でも確認できる。
 - **`missing permission on the build service account`**。上と同じくビルドアカウントを確認する。
 - **関数は稼働中で、Invoker の設定だけ失敗（`Failed to set the IAM Policy` で `services/server`）**。Cloud Run と Hosting の公開状態を別々に確認する。デプロイ実行者に Cloud Run の IAM を変更する権限がない場合と、組織の共有制限で `allUsers` が拒否された場合がある。後者は組織の公開方針を確認する。一般公開が組織で許可され、対象サービスの IAM 呼び出しチェックの無効化が明示的に承認された場合に限り、`gcloud run services update "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --no-invoker-iam-check` を検討する。アプリ側で認証と認可を維持する。
 - **作成が途中で止まった関数**。原因を直した後、削除の影響をユーザーに確認してから `pnpm firebase functions:delete <関数名> --project "$PROJECT_ID"` で削除し、同じデプロイをやり直す。
