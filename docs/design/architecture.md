@@ -5,32 +5,23 @@
 - `enlt-bakusoku/frameworks`
     npm で配る Nuxt 4 と Firebase Functions のパッケージ。
 - `enlt-bakusoku/templates`
-    ドキュメント、アプリ雛形、Functions 雛形、ワークスペース、Cursor と Storage の設定。
+    ドキュメント、アプリ雛形、Functions 雛形、エージェント向けのルール・スキルと Storage の設定。
 
 CLI `bakusoku`（短縮は `bksk`）は `enlt-bakusoku/cli` にある。
 雛形と設定の取得先は `enlt-bakusoku/templates` である。
 
 ## 爆速開発CLI
 
-ワークスペースとプロジェクトを初期化する。
+アプリの初期化と開発環境の設定を行う。
 
 - `project init`
     `packages/ssr` または `packages/ssg` を展開し、`packages/agents` の開発ルール・スキルと `packages/firebase/storage` をプロジェクトに適用する。
-- `workspace init`
-    `packages/workspaces` を展開する。
+- `agents use`
+    既定ブランチの `packages/agents` から Cursor、Codex、Claude Code のいずれかにルールとスキルを配置する。選択内容と配置先はアプリの `.bakusoku-agents.json` に保存する。
+- `project add functions`
+    `packages/functions` を追加し、アプリの `firebase.json` を更新する。
 
-## 爆速開発ワークスペース
-
-アイディアの着想、要件定義、設計を行うワークスペース。
-実体は `enlt-bakusoku/templates` の `packages/workspaces` である。
-
-| 作業 | ファイル |
-|------|----------|
-| アイディアを出す | `idea.md` |
-| 要件定義 | `requirements.md` |
-| 設計 | `design.md` |
-
-詳細は [../guide/workspace.md](../guide/workspace.md)。
+企画管理ツールで整理した要求と設計は、[引き渡し手順](../guide/agents.md)に沿ってアプリの `docs/idea/` に置く。
 
 ## 爆速開発テンプレート
 
@@ -42,7 +33,6 @@ Nuxt 4 と Firebase の雛形と、CLI が上書きする設定を置く。
 | `packages/ssr` | SSR（Nuxt SSR + Firebase Functions）を適用済みのアプリ雛形 |
 | `packages/ssg` | SSG（静的 Hosting）を適用済みのアプリ雛形 |
 | `packages/functions` | バッチとマイグレーション用の `functions/` 雛形 |
-| `packages/workspaces` | Cursor で開くワークスペース |
 | `packages/agents/rules` | 開発ルールの `.mdc` 原本。CLI が選択したツール向けに配置する |
 | `packages/agents/skills` | スキルの原本。CLI が選択したツールのスキルディレクトリへコピーする |
 | `packages/firebase/storage` | `storage.rules`。プロジェクトの `storage.rules` へ上書きする |

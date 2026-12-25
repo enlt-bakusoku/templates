@@ -1,3 +1,0 @@
-# 各プロジェクトは projects/<名前>/ で git 管理する
-projects/*
-!projects/.gitkeep

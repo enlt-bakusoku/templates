@@ -4,7 +4,7 @@
 
 ## ドキュメント
 
-使い方と構成は [docs](docs/README.md)。
+[はじめ方](docs/guide/getting-started.md)からアプリを作成し、[エージェントの設定と企画の引き渡し](docs/guide/agents.md)に進む。構成は [docs](docs/README.md) を参照。
 
 ## パッケージ
 
@@ -14,7 +14,6 @@
 | [packages/ssr](packages/ssr) | SSR を適用済みのアプリ雛形。`bakusoku project init --render ssr` |
 | [packages/ssg](packages/ssg) | SSG を適用済みのアプリ雛形。`bakusoku project init --render ssg` |
 | [packages/functions](packages/functions) | バッチとマイグレーション用の `functions/` 雛形。[Functions ガイド](docs/guide/functions.md) |
-| [packages/workspaces](packages/workspaces) | Cursor で開くワークスペース。`bakusoku workspace init` |
 | [packages/agents](packages/agents) | 開発ルールの `.mdc` 原本とスキル。`bakusoku agents use` が各ツール向けに配置する |
 | [packages/firebase/storage](packages/firebase/storage) | `storage.rules`。`bakusoku project init` が適用する |
 

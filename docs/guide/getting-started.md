@@ -1,6 +1,6 @@
 # はじめ方
 
-新規アプリを手元で動かすまでの手順である。着想から設計に入るときは [workspace.md](workspace.md)。
+新規アプリを手元で動かすまでの手順である。
 
 ## 前提
 
@@ -23,16 +23,6 @@ bakusoku version
 
 雛形は `enlt-bakusoku/templates`、パッケージは npmjs の `@enlt-bakusoku/*` から取る。どちらも認証は不要である。
 
-## ワークスペースを用意する
-
-着想から始めるときは、ワークスペースを展開して Cursor でそのディレクトリを開く。
-
-```bash
-bakusoku workspace init ./workspace
-```
-
-中身は `enlt-bakusoku/templates` の `packages/workspaces` である。ブランチまたはタグは `--ref` で指定する。頼み方は [workspace.md](workspace.md)。
-
 ## アプリを作る
 
 ```bash
@@ -51,7 +41,11 @@ bakusoku project init ./my-app --render ssg
 | `ssr` | Nuxt を Firebase Functions に載せ、Hosting から渡す | Blaze |
 | `ssg` | 静的な Hosting のみ | Spark |
 
-コマンドは、選んだ方式の `packages/ssr` または `packages/ssg` を展開する。`firebase.json` と `nuxt.config.ts` は適用済みである。`.npmrc` と `.env` を見本からコピーし、同じタグの Cursor ルールと `storage.rules` を上書きする。最後に Git の初期化を聞く。
+コマンドは、選んだ方式の `packages/ssr` または `packages/ssg` を展開する。`firebase.json` と `nuxt.config.ts` は適用済みである。`.npmrc` と `.env` を見本からコピーし、同じタグの開発ルール・スキル（初期配置は Cursor）と `storage.rules` を上書きする。最後に Git の初期化を聞く。
+
+## エージェントを設定する
+
+アプリのルートで Codex は `bakusoku agents use codex`、Claude Code は `bakusoku agents use claude` を実行する。Cursor は初期設定のまま使える。既存アプリへの導入と企画資料の移行は[エージェントの設定と企画の引き渡し](agents.md)を参照する。
 
 ## 起動
 
